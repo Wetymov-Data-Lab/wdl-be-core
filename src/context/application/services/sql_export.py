@@ -16,11 +16,16 @@ class ExportDatabaseSql(UseCase[UUID, str]):
         # Children are read only after the database itself is authorized.
         await self._authorization.require_database(request)
         async with self._uow:
-            diagram = SqlDiagram(
-                database=await get_database(self._uow, request),
-                tables=tuple(await self._uow.tables.list(request)),
-                columns=tuple(await self._uow.columns.list_by_database(request)),
-                indexes=tuple(await self._uow.indexes.list_by_database(request)),
-                relationships=tuple(await self._uow.relationships.list(request)),
-            )
+            diagram = await load_sql_diagram(self._uow, request)
         return generate_postgresql_sql(diagram)
+
+
+async def load_sql_diagram(uow: SqlExportUnitOfWork, database_id: UUID) -> SqlDiagram:
+    """Read an authorized diagram using the caller's transaction."""
+    return SqlDiagram(
+        database=await get_database(uow, database_id),
+        tables=tuple(await uow.tables.list(database_id)),
+        columns=tuple(await uow.columns.list_by_database(database_id)),
+        indexes=tuple(await uow.indexes.list_by_database(database_id)),
+        relationships=tuple(await uow.relationships.list(database_id)),
+    )

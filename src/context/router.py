@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from context.interface.controllers.ai_preview import router as ai_preview_router
 from context.interface.controllers.canvas import router as canvas_router
 from context.interface.controllers.database import router as database_router
 from context.interface.controllers.enums import router as enums_router
@@ -19,3 +20,4 @@ api_router.include_router(enums_router)
 api_router.include_router(relationships_router)
 api_router.include_router(canvas_router)
 api_router.include_router(history_router)
+api_router.include_router(ai_preview_router)

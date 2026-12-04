@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, SecretStr, model_validator
+from pydantic import AnyHttpUrl, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -45,6 +45,20 @@ class Settings(BaseSettings):
     JWT_ISSUER:        str = "wdl-identity"
     JWT_AUDIENCE:      str = "wdl-api"
     IDENTITY_TOKEN_URL: str = "http://localhost:8002/oauth/token"
+
+    # AI proposal preview
+    AI_ENABLED: bool = False
+    AI_SERVICE_URL: AnyHttpUrl = AnyHttpUrl("http://localhost:8003")
+    AI_INTERNAL_TOKEN: SecretStr = SecretStr("")
+    AI_TIMEOUT_SECONDS: float = Field(default=190, gt=0, le=1_900)
+    AI_MAX_REQUEST_BYTES: int = Field(default=250_000, ge=1_024, le=2_000_000)
+    AI_MAX_RESPONSE_BYTES: int = Field(default=1_000_000, ge=1_024, le=10_000_000)
+
+    @model_validator(mode="after")
+    def validate_ai_settings(self) -> "Settings":
+        if self.AI_ENABLED and len(self.AI_INTERNAL_TOKEN.get_secret_value()) < 32:
+            raise ValueError("AI_INTERNAL_TOKEN must contain at least 32 characters")
+        return self
 
     @model_validator(mode="after")
     def assemble_database_uri(self) -> "Settings":

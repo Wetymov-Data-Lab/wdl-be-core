@@ -32,3 +32,16 @@ class SqlExportError(DomainError):
 
 class HistoryConflictError(DomainError):
     """An undo/redo step is missing or no longer matches the current diagram."""
+
+
+class InvalidAiProposalError(DomainError):
+    """An AI plan contains invalid or unresolved entity references."""
+
+
+class AiServiceError(Exception):
+    """A stable remote generation error, without upstream response bodies."""
+
+    def __init__(self, code: str, status_code: int) -> None:
+        super().__init__(code)
+        self.code = code
+        self.status_code = status_code

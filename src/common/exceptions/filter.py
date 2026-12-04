@@ -2,12 +2,14 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from common.exceptions.exceptions import (
+    AiServiceError,
     AuthenticationError,
     AuthorizationError,
     DomainError,
     EntityAlreadyExistsError,
     EntityNotFoundError,
     HistoryConflictError,
+    InvalidAiProposalError,
     InvalidRealmNameError,
     RealmAlreadyExistsError,
     SqlExportError,
@@ -15,6 +17,10 @@ from common.exceptions.exceptions import (
 
 
 def setup_exception_handlers(app: FastAPI) -> None:
+    @app.exception_handler(AiServiceError)
+    async def ai_service_error(_: Request, error: AiServiceError) -> JSONResponse:
+        return JSONResponse(status_code=error.status_code, content={"detail": error.code})
+
     @app.exception_handler(AuthenticationError)
     async def unauthenticated(_: Request, error: AuthenticationError) -> JSONResponse:
         return JSONResponse(
@@ -38,6 +44,7 @@ def setup_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(status_code=status.HTTP_409_CONFLICT, content={"detail": str(error)})
 
     @app.exception_handler(SqlExportError)
+    @app.exception_handler(InvalidAiProposalError)
     @app.exception_handler(InvalidRealmNameError)
     async def invalid_name(_: Request, error: InvalidRealmNameError) -> JSONResponse:
         return JSONResponse(
