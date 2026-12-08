@@ -98,7 +98,7 @@ def build_context(diagram: SqlDiagram) -> DiagramContext:
                 method=index.method,
                 where=index.where,
             )
-            for index in diagram.indexes
+            for index in sorted(diagram.indexes, key=lambda item: str(item.id))
         ],
         relationships=[
             ErRelationship(
@@ -117,7 +117,7 @@ def build_context(diagram: SqlDiagram) -> DiagramContext:
                 on_delete=relationship.on_delete,
                 on_update=relationship.on_update,
             )
-            for relationship in diagram.relationships
+            for relationship in sorted(diagram.relationships, key=lambda item: str(item.id))
         ],
     )
     return DiagramContext(snapshot, tables, columns)

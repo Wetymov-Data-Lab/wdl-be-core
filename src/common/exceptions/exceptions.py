@@ -38,6 +38,10 @@ class InvalidAiProposalError(DomainError):
     """An AI plan contains invalid or unresolved entity references."""
 
 
+class AiProposalConflictError(DomainError):
+    """The diagram changed since the AI proposal was generated."""
+
+
 class AiServiceError(Exception):
     """A stable remote generation error, without upstream response bodies."""
 

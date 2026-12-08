@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.responses import JSONResponse
 
 from common.exceptions.exceptions import (
+    AiProposalConflictError,
     AiServiceError,
     AuthenticationError,
     AuthorizationError,
@@ -40,7 +41,8 @@ def setup_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(RealmAlreadyExistsError)
     @app.exception_handler(EntityAlreadyExistsError)
     @app.exception_handler(HistoryConflictError)
-    async def conflict(_: Request, error: RealmAlreadyExistsError) -> JSONResponse:
+    @app.exception_handler(AiProposalConflictError)
+    async def conflict(_: Request, error: DomainError) -> JSONResponse:
         return JSONResponse(status_code=status.HTTP_409_CONFLICT, content={"detail": str(error)})
 
     @app.exception_handler(SqlExportError)
